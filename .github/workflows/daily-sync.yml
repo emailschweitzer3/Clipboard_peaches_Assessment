@@ -1,0 +1,28 @@
+name: Daily Bellhaven sync
+
+# Proposes only. Writes to the CRM happen in the review app after a person
+# approves a row. Schedule config for the exercise; it does not need to be live.
+#
+# Decisions live in data/review.db. A GitHub-hosted runner starts empty, so this
+# workflow will rebuild a queue but will not remember earlier approvals unless
+# the database is persisted (or the job runs on the review host via cron).
+
+on:
+  schedule:
+    # 12:15 UTC is 7:15am Eastern Standard Time, before the sales day starts.
+    - cron: "15 12 * * *"
+  workflow_dispatch:
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Refresh the review queue
+        env:
+          CRM_BASE_URL: https://analyst-assessment-production.up.railway.app
+          CRM_TOKEN: ${{ secrets.CRM_TOKEN }}
+        run: python -m bellhaven_sync.pipeline

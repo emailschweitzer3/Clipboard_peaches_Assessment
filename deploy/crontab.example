@@ -1,0 +1,9 @@
+# Refresh the Bellhaven review queue every morning at 7:15 America/New_York.
+# This host must be the same machine that stores data/review.db. The job only
+# proposes. Approved and rejected fingerprints are left alone, and nothing is
+# written to the CRM until someone approves it in the review app.
+#
+# Install the repo, then: crontab deploy/crontab.example
+# Adjust the path and the python binary if you use a virtualenv.
+
+15 7 * * * cd /Users/peaches/Developer/bellhaven-crm-sync && /usr/bin/python3 -m bellhaven_sync.pipeline >> data/cron.log 2>&1
